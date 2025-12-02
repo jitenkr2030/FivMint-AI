@@ -1,0 +1,16 @@
+============================================================
+FivMint AI API Test
+============================================================
+
+[1] Health Check...
+  Status: 200
+  Response: {'status': 'healthy', 'version': '1.0.0', 'timestamp': '2025-12-02T08:22:47.662593', 'database': 'connected', 'models_loaded': {'security': True, 'logistics': True, 'finance': True}}
+
+[2] Register User...
+  Status: 500
+  Response: {
+  "error": "internal_server_error",
+  "message": "password cannot be longer than 72 bytes, truncate manually if necessary (e.g. my_password[:72])",
+  "path": "http://localhost:8000/auth/register"
+}
+  Registration failed!

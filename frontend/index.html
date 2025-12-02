@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FivMint AI — Prediction-as-a-Service</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="20" r="18" stroke="url(#logoGrad)" stroke-width="2"/>
+                        <path d="M12 20L18 14L26 22L32 16" stroke="#00E5FF" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="18" cy="14" r="3" fill="#A855F7"/>
+                        <circle cx="26" cy="22" r="3" fill="#22C55E"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40">
+                                <stop stop-color="#A855F7"/>
+                                <stop offset="1" stop-color="#00E5FF"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="logo-text">FivMint<span class="logo-ai">AI</span></span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <span class="nav-label">Main</span>
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-item" data-page="playground">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                    API Playground
+                </a>
+                <a href="#" class="nav-item" data-page="predictions">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    Predictions
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <span class="nav-label">Settings</span>
+                <a href="#" class="nav-item" data-page="api-keys">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+                    </svg>
+                    API Keys
+                </a>
+                <a href="#" class="nav-item" data-page="webhooks">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 16.98h-5.99c-1.1 0-1.95.68-2.95 1.76C8.07 19.83 6.51 21 5 21c-1.65 0-3-1.35-3-3 0-1.1.59-2.06 1.47-2.59"/>
+                        <path d="M18 16.98c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM12 6c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2"/>
+                        <path d="M8 6c1.65 0 3 1.35 3 3 0 1.1-.59 2.06-1.47 2.59"/>
+                    </svg>
+                    Webhooks
+                </a>
+                <a href="#" class="nav-item" data-page="pricing">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"/>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    Pricing
+                </a>
+                <a href="#" class="nav-item" data-page="billing">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                        <line x1="1" y1="10" x2="23" y2="10"/>
+                    </svg>
+                    Credits & Billing
+                </a>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="credits-display">
+                    <span class="credits-label">Credits Balance</span>
+                    <span class="credits-value" id="sidebarCredits">--</span>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="app.showPage('billing')">Buy Credits</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-menu" id="userMenu">
+                        <div class="user-avatar" id="userAvatar">--</div>
+                        <span class="user-name" id="userName">Loading...</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Auth Modal -->
+            <div class="modal" id="authModal">
+                <div class="modal-content auth-modal">
+                    <h2 class="modal-title">Welcome to FivMint AI</h2>
+                    <p class="modal-subtitle">Sign in to access your prediction dashboard</p>
+                    
+                    <div class="auth-tabs">
+                        <button class="auth-tab active" data-tab="login">Login</button>
+                        <button class="auth-tab" data-tab="register">Register</button>
+                    </div>
+                    
+                    <!-- Login Form -->
+                    <form id="loginForm" class="auth-form active">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="loginEmail" placeholder="you@company.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="loginPassword" placeholder="Enter password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                    </form>
+                    
+                    <!-- Register Form -->
+                    <form id="registerForm" class="auth-form">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="registerEmail" placeholder="you@company.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="registerName" placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label>Company</label>
+                            <input type="text" id="registerCompany" placeholder="Acme Inc.">
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="registerPassword" placeholder="Min. 8 characters" required minlength="8">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                        <p class="auth-note">10,000 free credits included!</p>
+                    </form>
+                    
+                    <div class="auth-error" id="authError"></div>
+                </div>
+            </div>
+
+            <!-- Page: Dashboard -->
+            <div class="page active" id="page-dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon cyan">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statCredits">--</span>
+                            <span class="stat-label">Credits Balance</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statPredictions">--</span>
+                            <span class="stat-label">Total Predictions</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statAccuracy">--</span>
+                            <span class="stat-label">Avg Accuracy</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon yellow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statLatency">--</span>
+                            <span class="stat-label">Avg Latency</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Predictions Overview</h3>
+                            <select class="select-sm" id="chartPeriod">
+                                <option value="7">Last 7 days</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                            </select>
+                        </div>
+                        <div class="chart-container" id="predictionsChart">
+                            <div class="chart-placeholder">Loading chart...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Accuracy by Domain</h3>
+                        </div>
+                        <div class="domain-accuracy" id="domainAccuracy">
+                            <div class="accuracy-item">
+                                <span class="domain-name">Security</span>
+                                <div class="accuracy-bar">
+                                    <div class="accuracy-fill security" style="width: 0%"></div>
+                                </div>
+                                <span class="accuracy-value">--%</span>
+                            </div>
+                            <div class="accuracy-item">
+                                <span class="domain-name">Logistics</span>
+                                <div class="accuracy-bar">
+                                    <div class="accuracy-fill logistics" style="width: 0%"></div>
+                                </div>
+                                <span class="accuracy-value">--%</span>
+                            </div>
+                            <div class="accuracy-item">
+                                <span class="domain-name">Finance</span>
+                                <div class="accuracy-bar">
+                                    <div class="accuracy-fill finance" style="width: 0%"></div>
+                                </div>
+                                <span class="accuracy-value">--%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Predictions</h3>
+                        <button class="btn btn-sm btn-secondary" onclick="app.showPage('predictions')">View All</button>
+                    </div>
+                    <div class="predictions-table" id="recentPredictions">
+                        <div class="table-header">
+                            <span>ID</span>
+                            <span>Domain</span>
+                            <span>Intent</span>
+                            <span>Probability</span>
+                            <span>Action</span>
+                            <span>Latency</span>
+                            <span>Time</span>
+                        </div>
+                        <div class="table-empty">No predictions yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page: API Playground -->
+            <div class="page" id="page-playground">
+                <div class="playground-grid">
+                    <div class="card playground-input">
+                        <div class="card-header">
+                            <h3>Request Builder</h3>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Domain</label>
+                            <select id="playgroundDomain" class="select">
+                                <option value="security">Security</option>
+                                <option value="logistics">Logistics</option>
+                                <option value="finance">Finance</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="energy">Energy & Utilities</option>
+                                <option value="manufacturing">Manufacturing</option>
+                                <option value="retail">Retail & E-Commerce</option>
+                                <option value="agriculture">Agriculture</option>
+                                <option value="hr">HR & Workforce</option>
+                                <option value="telecom">Telecommunications</option>
+                                <option value="sports">Sports & Gaming</option>
+                                <option value="insurance">Insurance</option>
+                                <option value="automotive">Automotive & Mobility</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Intent</label>
+                            <select id="playgroundIntent" class="select">
+                                <option value="incident_risk">Incident Risk</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Window (minutes)</label>
+                            <input type="number" id="playgroundWindow" class="input" value="5" min="1" max="60">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Payload (JSON)</label>
+                            <textarea id="playgroundPayload" class="textarea code" rows="10">{
+  "device_id": "gate-b-12",
+  "events": {
+    "motion_count_60s": 7,
+    "panic_pressed": false
+  }
+}</textarea>
+                        </div>
+                        
+                        <button class="btn btn-primary btn-block" id="runPrediction">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                            Run Prediction
+                        </button>
+                    </div>
+                    
+                    <div class="card playground-output">
+                        <div class="card-header">
+                            <h3>Response</h3>
+                            <span class="response-status" id="responseStatus">Ready</span>
+                        </div>
+                        <pre class="code-output" id="playgroundResponse">{
+  "status": "ready",
+  "message": "Configure your request and click 'Run Prediction'"
+}</pre>
+                        
+                        <div class="prediction-visualization" id="predictionViz">
+                            <div class="viz-gauge">
+                                <svg viewBox="0 0 200 120" class="probability-gauge">
+                                    <defs>
+                                        <linearGradient id="gaugeGradPg" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#22C55E"/>
+                                            <stop offset="50%" stop-color="#EAB308"/>
+                                            <stop offset="100%" stop-color="#EF4444"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+                                    <path class="gauge-fill" id="pgGaugeFill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGradPg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+                                </svg>
+                                <div class="viz-value">
+                                    <span class="viz-number" id="pgProbability">0.0</span>
+                                    <span class="viz-percent">%</span>
+                                </div>
+                                <div class="viz-label" id="pgAction">Awaiting prediction</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page: Predictions List -->
+            <div class="page" id="page-predictions">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Prediction History</h3>
+                        <div class="header-actions">
+                            <select class="select-sm" id="filterDomain">
+                                <option value="">All Domains</option>
+                                <option value="security">Security</option>
+                                <option value="logistics">Logistics</option>
+                                <option value="finance">Finance</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="energy">Energy</option>
+                                <option value="manufacturing">Manufacturing</option>
+                                <option value="retail">Retail</option>
+                                <option value="agriculture">Agriculture</option>
+                                <option value="hr">HR & Workforce</option>
+                                <option value="telecom">Telecom</option>
+                                <option value="sports">Sports</option>
+                                <option value="insurance">Insurance</option>
+                                <option value="automotive">Automotive</option>
+                            </select>
+                            <button class="btn btn-sm btn-secondary" id="refreshPredictions">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="predictions-table full" id="allPredictions">
+                        <div class="table-header">
+                            <span>Prediction ID</span>
+                            <span>Domain</span>
+                            <span>Intent</span>
+                            <span>Probability</span>
+                            <span>Confidence</span>
+                            <span>Action</span>
+                            <span>Latency</span>
+                            <span>Time</span>
+                        </div>
+                        <div class="table-loading">Loading predictions...</div>
+                    </div>
+                    <div class="table-pagination">
+                        <button class="btn btn-sm btn-secondary" id="prevPage" disabled>Previous</button>
+                        <span class="pagination-info">Page <span id="currentPage">1</span></span>
+                        <button class="btn btn-sm btn-secondary" id="nextPage">Next</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page: API Keys -->
+            <div class="page" id="page-api-keys">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>API Keys</h3>
+                        <button class="btn btn-sm btn-primary" id="createApiKey">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Create Key
+                        </button>
+                    </div>
+                    <p class="card-description">Manage your API keys for programmatic access. Keys are shown only once upon creation.</p>
+                    
+                    <div class="api-keys-list" id="apiKeysList">
+                        <div class="table-loading">Loading API keys...</div>
+                    </div>
+                </div>
+                
+                <!-- New Key Modal -->
+                <div class="modal" id="newKeyModal">
+                    <div class="modal-content">
+                        <h3 class="modal-title">New API Key Created</h3>
+                        <p class="modal-warning">Copy this key now. You won't be able to see it again!</p>
+                        <div class="key-display">
+                            <code id="newKeyValue">fvm_sk_xxx...</code>
+                            <button class="btn btn-sm btn-secondary" id="copyNewKey">Copy</button>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="document.getElementById('newKeyModal').classList.remove('active')">Done</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page: Webhooks -->
+            <div class="page" id="page-webhooks">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Webhooks</h3>
+                        <button class="btn btn-sm btn-primary" id="createWebhook">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Add Webhook
+                        </button>
+                    </div>
+                    <p class="card-description">Receive real-time notifications when predictions exceed your configured thresholds.</p>
+                    
+                    <div class="webhooks-list" id="webhooksList">
+                        <div class="table-loading">Loading webhooks...</div>
+                    </div>
+                </div>
+                
+                <!-- Create Webhook Modal -->
+                <div class="modal" id="webhookModal">
+                    <div class="modal-content">
+                        <h3 class="modal-title">Create Webhook</h3>
+                        <form id="webhookForm">
+                            <div class="form-group">
+                                <label>Webhook URL</label>
+                                <input type="url" id="webhookUrl" class="input" placeholder="https://your-api.com/webhook" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Domain (optional)</label>
+                                <select id="webhookDomain" class="select">
+                                    <option value="">All Domains</option>
+                                    <option value="security">Security</option>
+                                    <option value="logistics">Logistics</option>
+                                    <option value="finance">Finance</option>
+                                    <option value="healthcare">Healthcare</option>
+                                    <option value="energy">Energy</option>
+                                    <option value="manufacturing">Manufacturing</option>
+                                    <option value="retail">Retail</option>
+                                    <option value="agriculture">Agriculture</option>
+                                    <option value="hr">HR & Workforce</option>
+                                    <option value="telecom">Telecom</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="insurance">Insurance</option>
+                                    <option value="automotive">Automotive</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Probability Threshold</label>
+                                <input type="number" id="webhookThreshold" class="input" value="0.7" min="0" max="1" step="0.1">
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('webhookModal').classList.remove('active')">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Create Webhook</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page: Pricing -->
+            <div class="page" id="page-pricing">
+                <div class="pricing-header">
+                    <h2>Choose Your Plan</h2>
+                    <p>Scale your AI predictions with flexible pricing options</p>
+                </div>
+                
+                <div class="billing-toggle">
+                    <button class="toggle-btn active" data-interval="monthly" onclick="app.toggleBillingInterval('monthly')">Monthly</button>
+                    <button class="toggle-btn" data-interval="annual" onclick="app.toggleBillingInterval('annual')">
+                        Yearly
+                        <span class="save-badge">Save 20%</span>
+                    </button>
+                </div>
+                
+                <div class="pricing-plans-grid" id="pricingPlansContainer">
+                    <!-- Populated by JS -->
+                </div>
+                
+                <div class="domain-pricing-section">
+                    <div class="domain-pricing-header">
+                        <h2>Domain-Based Credit Pricing</h2>
+                        <p>Different domains have different credit costs based on complexity and value</p>
+                    </div>
+                    
+                    <div class="pricing-tiers" id="pricingTiers">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Plan Comparison</h3>
+                    </div>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Free</th>
+                                <th>Starter</th>
+                                <th>Growth</th>
+                                <th>Business</th>
+                                <th>Enterprise</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Monthly Credits</td>
+                                <td>1,000</td>
+                                <td>25,000</td>
+                                <td>150,000</td>
+                                <td>500,000</td>
+                                <td>Unlimited</td>
+                            </tr>
+                            <tr>
+                                <td>Rate Limit</td>
+                                <td>10/min</td>
+                                <td>60/min</td>
+                                <td>300/min</td>
+                                <td>1,000/min</td>
+                                <td>Custom</td>
+                            </tr>
+                            <tr>
+                                <td>Domains</td>
+                                <td>3</td>
+                                <td>8</td>
+                                <td>All 13</td>
+                                <td>All 13</td>
+                                <td>All + Custom</td>
+                            </tr>
+                            <tr>
+                                <td>Batch API</td>
+                                <td class="comparison-x">-</td>
+                                <td class="comparison-x">-</td>
+                                <td class="comparison-check">Yes</td>
+                                <td class="comparison-check">Yes</td>
+                                <td class="comparison-check">Yes</td>
+                            </tr>
+                            <tr>
+                                <td>Webhooks</td>
+                                <td class="comparison-x">-</td>
+                                <td>5</td>
+                                <td>25</td>
+                                <td>100</td>
+                                <td>Unlimited</td>
+                            </tr>
+                            <tr>
+                                <td>Analytics</td>
+                                <td>Basic</td>
+                                <td>Standard</td>
+                                <td>Advanced</td>
+                                <td>Full</td>
+                                <td>Custom</td>
+                            </tr>
+                            <tr>
+                                <td>Support</td>
+                                <td>Community</td>
+                                <td>Email</td>
+                                <td>Priority</td>
+                                <td>24/7</td>
+                                <td>Dedicated</td>
+                            </tr>
+                            <tr>
+                                <td>SLA Uptime</td>
+                                <td class="comparison-x">-</td>
+                                <td>99%</td>
+                                <td>99.5%</td>
+                                <td>99.9%</td>
+                                <td>99.99%</td>
+                            </tr>
+                            <tr>
+                                <td>Latency SLA</td>
+                                <td class="comparison-x">-</td>
+                                <td>&lt;100ms</td>
+                                <td>&lt;50ms</td>
+                                <td>&lt;20ms</td>
+                                <td>&lt;10ms</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Page: Billing -->
+            <div class="page" id="page-billing">
+                <!-- Credit Balance Summary -->
+                <div class="stats-grid billing-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon cyan">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="balanceValue">--</span>
+                            <span class="stat-label">Credits Balance</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="usedToday">--</span>
+                            <span class="stat-label">Used Today</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="usedMonth">--</span>
+                            <span class="stat-label">Used This Month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Current Subscription Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Current Subscription</h3>
+                    </div>
+                    <div id="subscriptionSection">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <!-- Usage Progress -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Credit Usage This Period</h3>
+                    </div>
+                    <div class="usage-progress-section">
+                        <div class="usage-progress-header">
+                            <span id="usageProgressLabel">0 / 1,000 credits used</span>
+                            <span id="usageProgressPercent">0%</span>
+                        </div>
+                        <div class="usage-progress-bar">
+                            <div class="usage-progress-fill" id="usageProgressFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="billing-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Usage by Domain</h3>
+                        </div>
+                        <div class="domain-accuracy" id="usageByDomain">
+                            <div class="table-loading">Loading usage...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Buy More Credits</h3>
+                        </div>
+                        <div class="packages-grid" id="packagesGrid">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Methods Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Payment Methods</h3>
+                    </div>
+                    <div id="paymentMethodsSection">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Transaction History</h3>
+                    </div>
+                    <div class="transactions-list" id="transactionsList">
+                        <div class="table-loading">Loading transactions...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
